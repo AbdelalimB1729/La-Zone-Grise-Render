@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .debate-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .debate-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .debate-arena {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            min-height: 600px;
+        }
+
+        .character-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-panel.aurora {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.2), rgba(52, 152, 219, 0.1));
+            border-color: rgba(52, 152, 219, 0.3);
+        }
+
+        .character-panel.nyx {
+            background: linear-gradient(135deg, rgba(142, 68, 173, 0.2), rgba(142, 68, 173, 0.1));
+            border-color: rgba(142, 68, 173, 0.3);
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            position: relative;
+        }
+
+        .character-avatar.aurora {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.4);
+        }
+
+        .character-avatar.nyx {
+            background: linear-gradient(45deg, #8e44ad, #7d3c98);
+            box-shadow: 0 10px 30px rgba(142, 68, 173, 0.4);
+        }
+
+        .character-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .character-name.aurora {
+            color: #3498db;
+        }
+
+        .character-name.nyx {
+            color: #8e44ad;
+        }
+
+        .moral-purity {
+            margin: 20px 0;
+        }
+
+        .purity-label {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        .purity-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .purity-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .purity-fill.aurora {
+            background: linear-gradient(90deg, #e74c3c, #f39c12, #f1c40f, #2ecc71);
+        }
+
+        .purity-fill.nyx {
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #f39c12, #e74c3c);
+        }
+
+        .purity-value {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+
+        .debate-center {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phase-indicator {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .phase-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .phase-progress {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .phase-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .phase-dot.active {
+            background: #4ecdc4;
+            box-shadow: 0 0 10px rgba(78, 205, 196, 0.5);
+        }
+
+        .phase-dot.completed {
+            background: #27ae60;
+        }
+
+        .turn-indicator {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+
+        .debate-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .debate-message {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .debate-message.aurora {
+            border-left-color: #3498db;
+        }
+
+        .debate-message.nyx {
+            border-left-color: #8e44ad;
+        }
+
+        .debate-message.turn {
+            background: rgba(255, 255, 255, 0.05);
+            border-left-color: #f39c12;
+            margin-left: 20px;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .message-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+
+        .message-avatar.aurora {
+            background: #3498db;
+        }
+
+        .message-avatar.nyx {
+            background: #8e44ad;
+        }
+
+        .message-avatar.turn {
+            background: #f39c12;
+        }
+
+        .message-author {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .message-text {
+            line-height: 1.6;
+            font-size: 1rem;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 20px;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .typing-dots {
+            display: inline-block;
+        }
+
+        .typing-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4ecdc4;
+            margin: 0 3px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+            color: white;
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(149, 165, 166, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .deliberation-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+            display: none;
+        }
+
+        .deliberation-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #f39c12;
+        }
+
+        .deliberation-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .jury-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+            display: none;
+        }
+
+        .jury-title {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .jury-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .jury-member {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .jury-member:hover {
+            transform: translateY(-5px);
+        }
+
+        .jury-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+        }
+
+        .jury-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .jury-philosophy {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .jury-analysis {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .verdict-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .verdict-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .verdict-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .verdict-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .verdict-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .verdict-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .debate-arena {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .character-panel {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .debate-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .jury-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="debate-title"><%= debate.theme %></h1>
+            <div class="debate-info">
+                <div class="info-item">
+                    <i class="fas fa-calendar"></i> <%= new Date(debate.date).toLocaleDateString('fr-FR') %>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-cog"></i> Mode: <%= debate.mode === 'normal' ? 'Normal' : 
+                                                      debate.mode === 'morale_inversee' ? 'Morale inversée' :
+                                                      debate.mode === 'zone_grise' ? 'Zone Grise' : 'Chaos philosophique' %>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-layer-group"></i> Phase <%= debate.currentPhase %>/4
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-exchange-alt"></i> Tour <%= debate.currentTurn || 1 %>/2
+                </div>
+            </div>
+        </header>
+
+        <div class="debate-arena">
+            <!-- Panel Aurora -->
+            <div class="character-panel aurora">
+                <div class="character-avatar aurora">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <h3 class="character-name aurora">Aurora</h3>
+                <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px;">Incarnation du Bien</p>
+                
+                <div class="moral-purity">
+                    <div class="purity-label">Pureté morale</div>
+                    <div class="purity-bar">
+                        <div class="purity-fill aurora" id="aurora-purity" style="width: 85%"></div>
+                    </div>
+                    <div class="purity-value" id="aurora-purity-value">85%</div>
+                </div>
+            </div>
+
+            <!-- Centre du débat -->
+            <div class="debate-center">
+                <div class="phase-indicator">
+                    <div class="phase-title" id="phase-title">Phase 1: Présentation des positions</div>
+                    <div class="phase-progress">
+                        <div class="phase-dot active" data-phase="1"></div>
+                        <div class="phase-dot" data-phase="2"></div>
+                        <div class="phase-dot" data-phase="3"></div>
+                        <div class="phase-dot" data-phase="4"></div>
+                    </div>
+                    <div class="turn-indicator" id="turn-indicator">Tour 1/2</div>
+                </div>
+
+                <div class="debate-content" id="debate-content">
+                    <!-- Les messages du débat seront ajoutés ici dynamiquement -->
+                </div>
+
+                <div class="typing-indicator" id="typing-indicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <p>Les IA réfléchissent...</p>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="next-phase-btn" onclick="nextPhase()">
+                        <i class="fas fa-forward"></i> <span id="next-btn-text">Phase suivante</span>
+                    </button>
+                    <button class="btn btn-secondary" id="show-verdict-btn" onclick="forceShowVerdict()" style="display: none;">
+                        <i class="fas fa-gavel"></i> Afficher le verdict
+                    </button>
+                    <a href="/debate/<%= debate.id %>/pdf" class="btn btn-secondary" id="pdf-btn" style="display: none;">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Panel Nyx -->
+            <div class="character-panel nyx">
+                <div class="character-avatar nyx">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <h3 class="character-name nyx">Nyx</h3>
+                <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 20px;">Avatar du Mal</p>
+                
+                <div class="moral-purity">
+                    <div class="purity-label">Pureté morale</div>
+                    <div class="purity-bar">
+                        <div class="purity-fill nyx" id="nyx-purity" style="width: 15%"></div>
+                    </div>
+                    <div class="purity-value" id="nyx-purity-value">15%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Délibération -->
+        <div class="deliberation-section" id="deliberation-section">
+            <h3 class="deliberation-title">Délibération du jury philosophique</h3>
+            <div class="deliberation-content" id="deliberation-content">
+                <!-- Le contenu de la délibération sera ajouté ici -->
+            </div>
+        </div>
+
+        <!-- Section Jury -->
+        <div class="jury-section" id="jury-section">
+            <h3 class="jury-title">Analyses individuelles du jury</h3>
+            <div class="jury-grid" id="jury-grid">
+                <!-- Les membres du jury seront ajoutés ici -->
+            </div>
+        </div>
+
+        <!-- Section Verdict -->
+        <div class="verdict-section" id="verdict-section">
+            <h2 class="verdict-title" id="verdict-title">Verdict final</h2>
+            <div class="verdict-details" id="verdict-details">
+                <!-- Les détails du verdict seront ajoutés ici -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const debateId = '<%= debate.id %>';
+        const currentPhase = <%= debate.currentPhase %>;
+        const currentTurn = <%= debate.currentTurn || 1 %>;
+        const debateData = <%- JSON.stringify(debate) %>;
+        let isGenerating = false;
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePhaseIndicator();
+            loadDebateContent();
+            updateMoralPurity();
+            updateTurnIndicator();
+        });
+
+        // Mise à jour de l'indicateur de phase
+        function updatePhaseIndicator() {
+            const phaseDots = document.querySelectorAll('.phase-dot');
+            const phaseTitle = document.getElementById('phase-title');
+            
+            const phaseNames = {
+                1: 'Présentation des positions',
+                2: 'Argument principal',
+                3: 'Réfutation',
+                4: 'Conclusion'
+            };
+
+            phaseTitle.textContent = `Phase ${currentPhase}: ${phaseNames[currentPhase]}`;
+
+            phaseDots.forEach((dot, index) => {
+                const phase = index + 1;
+                if (phase < currentPhase) {
+                    dot.classList.add('completed');
+                    dot.classList.remove('active');
+                } else if (phase === currentPhase) {
+                    dot.classList.add('active');
+                    dot.classList.remove('completed');
+                } else {
+                    dot.classList.remove('active', 'completed');
+                }
+            });
+        }
+
+        // Mise à jour de l'indicateur de tour
+        function updateTurnIndicator() {
+            const turnIndicator = document.getElementById('turn-indicator');
+            const nextBtnText = document.getElementById('next-btn-text');
+            
+            if (currentTurn < 2) {
+                turnIndicator.textContent = `Tour ${currentTurn}/2`;
+                nextBtnText.textContent = 'Tour suivant';
+            } else {
+                turnIndicator.textContent = 'Phase terminée';
+                nextBtnText.textContent = 'Phase suivante';
+            }
+        }
+
+        // Chargement du contenu du débat
+        function loadDebateContent() {
+            const content = document.getElementById('debate-content');
+            content.innerHTML = '';
+
+            if (debateData.transcript && debateData.transcript.phases) {
+                debateData.transcript.phases.forEach(phase => {
+                    // Message Aurora
+                    const auroraMessage = createMessage('aurora', phase.aurora.text, phase.aurora.moralPurity);
+                    content.appendChild(auroraMessage);
+
+                    // Message Nyx
+                    const nyxMessage = createMessage('nyx', phase.nyx.text, phase.nyx.moralPurity);
+                    content.appendChild(nyxMessage);
+
+                    // Tours supplémentaires
+                    if (phase.turns && phase.turns.length > 0) {
+                        phase.turns.forEach(turn => {
+                            const auroraTurn = createMessage('aurora', turn.aurora.text, turn.aurora.moralPurity, true);
+                            content.appendChild(auroraTurn);
+                            
+                            const nyxTurn = createMessage('nyx', turn.nyx.text, turn.nyx.moralPurity, true);
+                            content.appendChild(nyxTurn);
+                        });
+                    }
+                });
+            }
+
+            // Afficher les sections finales si le débat est terminé OU si le verdict existe
+            if (currentPhase > 4 || (debateData.transcript && debateData.transcript.verdict)) {
+                showDeliberation();
+                showJury();
+                showVerdict();
+                document.getElementById('next-phase-btn').style.display = 'none';
+                document.getElementById('pdf-btn').style.display = 'inline-block';
+                document.getElementById('show-verdict-btn').style.display = 'inline-block';
+            }
+        }
+
+        // Création d'un message
+        function createMessage(character, text, purity, isTurn = false) {
+            const message = document.createElement('div');
+            message.className = `debate-message ${character}${isTurn ? ' turn' : ''}`;
+            
+            const header = document.createElement('div');
+            header.className = 'message-header';
+            
+            const avatar = document.createElement('div');
+            avatar.className = `message-avatar ${character}${isTurn ? ' turn' : ''}`;
+            avatar.innerHTML = character === 'aurora' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+            
+            const author = document.createElement('div');
+            author.className = 'message-author';
+            author.textContent = character === 'aurora' ? 'Aurora' : 'Nyx';
+            
+            header.appendChild(avatar);
+            header.appendChild(author);
+            
+            const messageText = document.createElement('div');
+            messageText.className = 'message-text';
+            messageText.textContent = text;
+            
+            message.appendChild(header);
+            message.appendChild(messageText);
+            
+            return message;
+        }
+
+        // Mise à jour de la pureté morale
+        function updateMoralPurity() {
+            if (debateData.transcript && debateData.transcript.phases.length > 0) {
+                const lastPhase = debateData.transcript.phases[debateData.transcript.phases.length - 1];
+                
+                const auroraPurity = document.getElementById('aurora-purity');
+                const auroraValue = document.getElementById('aurora-purity-value');
+                const nyxPurity = document.getElementById('nyx-purity');
+                const nyxValue = document.getElementById('nyx-purity-value');
+                
+                auroraPurity.style.width = `${lastPhase.aurora.moralPurity}%`;
+                auroraValue.textContent = `${Math.round(lastPhase.aurora.moralPurity)}%`;
+                
+                nyxPurity.style.width = `${lastPhase.nyx.moralPurity}%`;
+                nyxValue.textContent = `${Math.round(lastPhase.nyx.moralPurity)}%`;
+            }
+        }
+
+        // Passage à la phase suivante ou au tour suivant
+        async function nextPhase() {
+            if (isGenerating) return;
+            
+            isGenerating = true;
+            document.getElementById('next-phase-btn').disabled = true;
+            document.getElementById('typing-indicator').style.display = 'block';
+            
+            try {
+                const response = await fetch(`/debate/${debateId}/next-phase`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Ajouter les nouveaux messages
+                    const content = document.getElementById('debate-content');
+                    
+                    if (data.turn) {
+                        // Nouveau tour dans la même phase
+                        const auroraMessage = createMessage('aurora', data.turn.aurora.text, data.turn.aurora.moralPurity, true);
+                        content.appendChild(auroraMessage);
+                        
+                        const nyxMessage = createMessage('nyx', data.turn.nyx.text, data.turn.nyx.moralPurity, true);
+                        content.appendChild(nyxMessage);
+                    } else if (data.phase) {
+                        // Nouvelle phase
+                        const auroraMessage = createMessage('aurora', data.phase.aurora.text, data.phase.aurora.moralPurity);
+                        content.appendChild(auroraMessage);
+                        
+                        const nyxMessage = createMessage('nyx', data.phase.nyx.text, data.phase.nyx.moralPurity);
+                        content.appendChild(nyxMessage);
+                    }
+                    
+                    // Mettre à jour l'état
+                    if (data.isComplete) {
+                        // Le débat est terminé, recharger les données complètes
+                        await reloadDebateData();
+                        showDeliberation();
+                        showJury();
+                        showVerdict();
+                        document.getElementById('next-phase-btn').style.display = 'none';
+                        document.getElementById('pdf-btn').style.display = 'inline-block';
+                    } else {
+                        // Recharger la page pour mettre à jour l'état
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 2000);
+                    }
+                } else {
+                    alert('Erreur lors du passage à la phase suivante: ' + data.error);
+                }
+            } catch (error) {
+                alert('Erreur de connexion. Veuillez réessayer.');
+            } finally {
+                isGenerating = false;
+                document.getElementById('next-phase-btn').disabled = false;
+                document.getElementById('typing-indicator').style.display = 'none';
+            }
+        }
+
+        // Recharger les données du débat depuis le serveur
+        async function reloadDebateData() {
+            try {
+                const response = await fetch(`/debug/debate/${debateId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Mettre à jour les données locales
+                    Object.assign(debateData, data.debate);
+                    console.log('Données du débat rechargées:', debateData);
+                }
+            } catch (error) {
+                console.error('Erreur lors du rechargement des données:', error);
+            }
+        }
+
+        // Affichage de la délibération
+        function showDeliberation() {
+            const deliberationSection = document.getElementById('deliberation-section');
+            const deliberationContent = document.getElementById('deliberation-content');
+            
+            if (debateData.transcript && debateData.transcript.deliberation) {
+                deliberationContent.textContent = debateData.transcript.deliberation;
+                deliberationSection.style.display = 'block';
+            }
+        }
+
+        // Affichage du jury
+        function showJury() {
+            const jurySection = document.getElementById('jury-section');
+            const juryGrid = document.getElementById('jury-grid');
+            
+            if (debateData.transcript && debateData.transcript.jury) {
+                juryGrid.innerHTML = '';
+                debateData.transcript.jury.forEach(analysis => {
+                    const memberDiv = document.createElement('div');
+                    memberDiv.className = 'jury-member';
+                    memberDiv.innerHTML = `
+                        <div class="jury-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="jury-name">${analysis.juror.name}</div>
+                        <div class="jury-philosophy">${analysis.juror.philosophie}</div>
+                        <div class="jury-analysis">${analysis.analysis}</div>
+                    `;
+                    juryGrid.appendChild(memberDiv);
+                });
+                
+                jurySection.style.display = 'block';
+            }
+        }
+
+        // Affichage du verdict
+        function showVerdict() {
+            const verdictSection = document.getElementById('verdict-section');
+            const verdictTitle = document.getElementById('verdict-title');
+            const verdictDetails = document.getElementById('verdict-details');
+            
+            console.log('Debug - Verdict data:', debateData.transcript?.verdict);
+            console.log('Debug - Full debate data:', debateData);
+            
+            if (debateData.transcript && debateData.transcript.verdict) {
+                const verdict = debateData.transcript.verdict;
+                console.log('Debug - Verdict object:', verdict);
+                
+                verdictTitle.textContent = verdict.verdict || 'Verdict en cours...';
+                
+                if (verdict.scores) {
+                    verdictDetails.innerHTML = `
+                        <div class="verdict-item">
+                            <div class="verdict-label">Score Aurora</div>
+                            <div class="verdict-value">${verdict.scores.aurora?.toFixed(1) || 'N/A'}/10</div>
+                        </div>
+                        <div class="verdict-item">
+                            <div class="verdict-label">Score Nyx</div>
+                            <div class="verdict-value">${verdict.scores.nyx?.toFixed(1) || 'N/A'}/10</div>
+                        </div>
+                        <div class="verdict-item">
+                            <div class="verdict-label">Cohérence</div>
+                            <div class="verdict-value">${verdict.scores.coherence?.toFixed(1) || 'N/A'}/10</div>
+                        </div>
+                        <div class="verdict-item">
+                            <div class="verdict-label">Marge</div>
+                            <div class="verdict-value">${verdict.scores.margin?.toFixed(1) || 'N/A'}</div>
+                        </div>
+                        <div class="verdict-item">
+                            <div class="verdict-label">Zone Grise</div>
+                            <div class="verdict-value">${debateData.zoneGrise ? 'Oui' : 'Non'}</div>
+                        </div>
+                    `;
+                } else {
+                    verdictDetails.innerHTML = `
+                        <div class="verdict-item">
+                            <div class="verdict-label">Statut</div>
+                            <div class="verdict-value">Verdict en cours de calcul...</div>
+                        </div>
+                    `;
+                }
+            } else {
+                verdictTitle.textContent = 'Verdict en préparation...';
+                verdictDetails.innerHTML = `
+                    <div class="verdict-item">
+                        <div class="verdict-label">Statut</div>
+                        <div class="verdict-value">Le jury délibère...</div>
+                    </div>
+                `;
+            }
+            
+            verdictSection.style.display = 'block';
+        }
+
+        // Fonction pour forcer l'affichage du verdict
+        function forceShowVerdict() {
+            const verdictSection = document.getElementById('verdict-section');
+            const verdictTitle = document.getElementById('verdict-title');
+            const verdictDetails = document.getElementById('verdict-details');
+
+            // Simuler le chargement du verdict
+            const mockVerdict = {
+                verdict: "Verdict forcé: Aurora gagne par soumission.",
+                scores: {
+                    aurora: 9.5,
+                    nyx: 0.5,
+                    coherence: 9.0,
+                    margin: 9.0,
+                    zoneGrise: false
+                }
+            };
+
+            verdictTitle.textContent = mockVerdict.verdict;
+            verdictDetails.innerHTML = `
+                <div class="verdict-item">
+                    <div class="verdict-label">Score Aurora</div>
+                    <div class="verdict-value">${mockVerdict.scores.aurora?.toFixed(1) || 'N/A'}/10</div>
+                </div>
+                <div class="verdict-item">
+                    <div class="verdict-label">Score Nyx</div>
+                    <div class="verdict-value">${mockVerdict.scores.nyx?.toFixed(1) || 'N/A'}/10</div>
+                </div>
+                <div class="verdict-item">
+                    <div class="verdict-label">Cohérence</div>
+                    <div class="verdict-value">${mockVerdict.scores.coherence?.toFixed(1) || 'N/A'}/10</div>
+                </div>
+                <div class="verdict-item">
+                    <div class="verdict-label">Marge</div>
+                    <div class="verdict-value">${mockVerdict.scores.margin?.toFixed(1) || 'N/A'}</div>
+                </div>
+                <div class="verdict-item">
+                    <div class="verdict-label">Zone Grise</div>
+                    <div class="verdict-value">${mockVerdict.scores.zoneGrise ? 'Oui' : 'Non'}</div>
+                </div>
+            `;
+            verdictSection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

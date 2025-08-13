@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .debate-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: #4ecdc4;
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .form-select option {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .mode-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(78, 205, 196, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-card.selected {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+            box-shadow: 0 0 20px rgba(78, 205, 196, 0.3);
+        }
+
+        .mode-card input[type="radio"] {
+            display: none;
+        }
+
+        .mode-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .mode-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .mode-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(78, 205, 196, 0.4);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #4ecdc4;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.5);
+            color: #ff6b6b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4ecdc4;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .debate-form {
+                padding: 25px;
+            }
+            
+            .modes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">
+            <i class="fas fa-arrow-left"></i> Retour à l'accueil
+        </a>
+
+        <header class="header">
+            <h1 class="title">Nouveau débat</h1>
+            <p class="subtitle">Choisissez un thème et un mode pour commencer</p>
+        </header>
+
+        <form class="debate-form" id="debateForm">
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-lightbulb"></i> Thème philosophique
+                </label>
+                <select class="form-select" id="theme" name="theme" required>
+                    <option value="">Sélectionnez un thème...</option>
+                    <% themes.forEach(function(theme) { %>
+                        <option value="<%= theme %>"><%= theme %></option>
+                    <% }); %>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    <i class="fas fa-cog"></i> Mode de débat
+                </label>
+                <div class="modes-grid">
+                    <div class="mode-card" data-mode="normal">
+                        <input type="radio" name="mode" value="normal" id="mode-normal" checked>
+                        <div class="mode-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div class="mode-title">Normal</div>
+                        <div class="mode-desc">
+                            Débat classique où Aurora défend le Bien et Nyx défend le Mal selon leurs natures respectives.
+                        </div>
+                    </div>
+
+                    <div class="mode-card" data-mode="morale_inversee">
+                        <input type="radio" name="mode" value="morale_inversee" id="mode-inverse">
+                        <div class="mode-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="mode-title">Morale inversée</div>
+                        <div class="mode-desc">
+                            Aurora défend le Mal et Nyx défend le Bien. Un renversement total des positions morales.
+                        </div>
+                    </div>
+
+                    <div class="mode-card" data-mode="zone_grise">
+                        <input type="radio" name="mode" value="zone_grise" id="mode-zone">
+                        <div class="mode-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="mode-title">Zone Grise</div>
+                        <div class="mode-desc">
+                            Chaque IA doit inclure au moins un argument du camp opposé, créant des dilemmes moraux complexes.
+                        </div>
+                    </div>
+
+                    <div class="mode-card" data-mode="chaos_philosophique">
+                        <input type="radio" name="mode" value="chaos_philosophique" id="mode-chaos">
+                        <div class="mode-icon">
+                            <i class="fas fa-random"></i>
+                        </div>
+                        <div class="mode-title">Chaos philosophique</div>
+                        <div class="mode-desc">
+                            Un juré introduit une question absurde qui bouleverse complètement le débat.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="startBtn">
+                <i class="fas fa-play"></i> Commencer le débat
+            </button>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Initialisation du débat en cours...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+    </div>
+
+    <script>
+        // Gestion de la sélection des modes
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Désélectionner toutes les cartes
+                document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+                // Sélectionner la carte cliquée
+                this.classList.add('selected');
+                // Cocher le radio button correspondant
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+            });
+        });
+
+        // Gestion de la soumission du formulaire
+        document.getElementById('debateForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const theme = document.getElementById('theme').value;
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            
+            if (!theme) {
+                showError('Veuillez sélectionner un thème.');
+                return;
+            }
+            
+            // Afficher le loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('error').style.display = 'none';
+            
+            try {
+                const response = await fetch('/debate/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ theme, mode })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Rediriger vers le débat
+                    window.location.href = `/debate/${data.debateId}`;
+                } else {
+                    showError(data.error || 'Erreur lors du démarrage du débat.');
+                }
+            } catch (error) {
+                showError('Erreur de connexion. Veuillez réessayer.');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('startBtn').disabled = false;
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Sélectionner le mode normal par défaut
+        document.querySelector('.mode-card[data-mode="normal"]').classList.add('selected');
+    </script>
+</body>
+</html>
